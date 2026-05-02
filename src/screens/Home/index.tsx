@@ -1,5 +1,12 @@
 import { useCallback, useState, useRef, useEffect } from "react";
-import { SectionList, Animated, Image, View, Text } from "react-native";
+import {
+  SectionList,
+  Animated,
+  Image,
+  View,
+  Text,
+  TouchableOpacity,
+} from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -9,7 +16,6 @@ import { mealGetAll } from "../../storage/meal/mealGetAll";
 import { mealGetStatistics } from "../../storage/meal/mealGetStatistics";
 
 import { MealCard } from "../../components/MealCard";
-import { FilterModal } from "../../components/FilterModal";
 
 import {
   Container,
@@ -22,8 +28,6 @@ import {
   HeaderRow,
   Title,
   ActionsRow,
-  FilterOpenButton,
-  FilterOpenButtonText,
   NewButton,
   NewButtonText,
   SectionTitle,
@@ -44,14 +48,6 @@ export function Home() {
 
   const [sections, setSections] = useState<SectionData[]>([]);
   const [percentage, setPercentage] = useState(0);
-
-  const [filterModalVisible, setFilterModalVisible] = useState(false);
-
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "onDiet" | "offDiet"
-  >("all");
-
-  const [sortType, setSortType] = useState<"recent" | "oldest">("recent");
 
   const animatedPercentage = useRef(new Animated.Value(0)).current;
   const [displayPercentage, setDisplayPercentage] = useState(0);
@@ -101,22 +97,11 @@ export function Home() {
   }, [animatedPercentage]);
 
   function formatSections(data: Meal[]) {
-    const filtered = data.filter((meal) => {
-      if (statusFilter === "all") return true;
-      if (statusFilter === "onDiet") return meal.isOnDiet;
-      if (statusFilter === "offDiet") return !meal.isOnDiet;
-      return true;
-    });
-
-    const sorted = [...filtered].sort((a, b) => {
+    const sorted = [...data].sort((a, b) => {
       const dateA = new Date(`${a.date} ${a.time}`).getTime();
       const dateB = new Date(`${b.date} ${b.time}`).getTime();
 
-      if (sortType === "recent") {
-        return dateB - dateA;
-      }
-
-      return dateA - dateB;
+      return dateB - dateA;
     });
 
     const grouped = sorted.reduce((acc, meal) => {
@@ -145,7 +130,7 @@ export function Home() {
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, [statusFilter, sortType])
+    }, [])
   );
 
   useEffect(() => {
@@ -188,33 +173,66 @@ export function Home() {
             <>
               <View
                 style={{
+                  width: "100%",
                   flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "center",
+                  justifyContent: "space-between",
                   marginTop: 32,
                   marginBottom: 16,
+                  paddingHorizontal: 24,
                 }}
               >
-                <Image
-                  source={require("../../../assets/logo.png")}
+                <View
                   style={{
-                    width: 28,
-                    height: 28,
-                    marginRight: 8,
-                    resizeMode: "contain",
-                  }}
-                />
-
-                <Text
-                  style={{
-                    fontSize: 16,
-                    fontWeight: "700",
-                    color: "#5C6265",
-                    letterSpacing: 0.8,
+                    flexDirection: "row",
+                    alignItems: "center",
                   }}
                 >
-                  DAILY DIET
-                </Text>
+                  <Image
+                    source={require("../../../assets/logo.png")}
+                    style={{
+                      width: 28,
+                      height: 28,
+                      marginRight: 8,
+                      resizeMode: "contain",
+                    }}
+                  />
+
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      fontWeight: "700",
+                      color: "#5C6265",
+                      letterSpacing: 0.8,
+                    }}
+                  >
+                    DAILY DIET
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 21,
+                    backgroundColor: "#333638",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 2,
+                    borderColor: "#639339",
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: "#FFFFFF",
+                      fontSize: 14,
+                      fontWeight: "700",
+                    }}
+                  >
+                    BB
+                  </Text>
+                </TouchableOpacity>
               </View>
 
               <Animated.View
@@ -226,17 +244,13 @@ export function Home() {
                 <SummaryCard isPositive={isPositive}>
                   <SummaryValue>{percentageFormatted}</SummaryValue>
 
-                  <SummaryText>
-                    das refeições dentro da dieta
-                  </SummaryText>
+                  <SummaryText>das refeições dentro da dieta</SummaryText>
 
                   <SummaryButton
                     activeOpacity={0.7}
                     onPress={() => navigation.navigate("statistics")}
                   >
-                    <SummaryButtonText>
-                      Ver estatísticas
-                    </SummaryButtonText>
+                    <SummaryButtonText>Ver estatísticas</SummaryButtonText>
                   </SummaryButton>
                 </SummaryCard>
               </Animated.View>
@@ -246,15 +260,7 @@ export function Home() {
                   <Title>Refeições</Title>
 
                   <ActionsRow>
-                    <FilterOpenButton
-                      onPress={() => setFilterModalVisible(true)}
-                    >
-                      <FilterOpenButtonText>Filtrar</FilterOpenButtonText>
-                    </FilterOpenButton>
-
-                    <NewButton
-                      onPress={() => navigation.navigate("newMeal")}
-                    >
+                    <NewButton onPress={() => navigation.navigate("newMeal")}>
                       <NewButtonText>+ Nova refeição</NewButtonText>
                     </NewButton>
                   </ActionsRow>
@@ -284,23 +290,6 @@ export function Home() {
           }
         />
       </Animated.View>
-
-      <FilterModal
-        visible={filterModalVisible}
-        selected={statusFilter}
-        selectedSort={sortType}
-        onClose={() => setFilterModalVisible(false)}
-        onSelect={setStatusFilter}
-        onSelectSort={setSortType}
-        onApply={() => {
-          setFilterModalVisible(false);
-          animateList();
-        }}
-        onClear={() => {
-          setStatusFilter("all");
-          setSortType("recent");
-        }}
-      />
     </Container>
   );
 }
