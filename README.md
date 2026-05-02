@@ -1,58 +1,38 @@
-# 🍽️ Daily Diet
+# Daily Diet App
 
-Aplicativo mobile desenvolvido com **React Native** que permite registrar e acompanhar refeições diárias, auxiliando no controle de uma dieta de forma simples, prática e visual.
+Aplicativo mobile desenvolvido em React Native para controle de refeições diárias.  
+O objetivo da aplicação é permitir que o usuário registre suas refeições, acompanhe se elas estão dentro ou fora da dieta e visualize estatísticas sobre seu progresso alimentar.
 
----
+## Funcionalidades
 
-## 📱 Sobre o projeto
+- Cadastrar novas refeições
+- Informar nome, descrição, data e horário da refeição
+- Marcar se a refeição está dentro ou fora da dieta
+- Visualizar a lista de refeições cadastradas
+- Organizar refeições por data
+- Ver detalhes de uma refeição
+- Editar refeições já cadastradas
+- Excluir refeições com confirmação
+- Visualizar estatísticas da dieta
+- Ver percentual de refeições dentro da dieta
+- Exibir tela de feedback após o cadastro da refeição
+- Armazenar os dados localmente no dispositivo
 
-O **Daily Diet** foi criado com o objetivo de ajudar o usuário a manter o controle alimentar, registrando refeições e acompanhando seu progresso por meio de estatísticas e feedback visual.
-
----
-
-## 🚀 Funcionalidades
-
-- Cadastro de refeições (nome, descrição, data e hora)
-- Edição de refeições
-- Exclusão com confirmação
-- Visualização de estatísticas da dieta
-- Filtro de refeições (todas, dentro ou fora da dieta)
-- Armazenamento local com AsyncStorage
-- Feedback visual após cadastro (dentro ou fora da dieta)
-
----
-
-## 📊 Estatísticas disponíveis
-
-- Percentual de refeições dentro da dieta
-- Total de refeições cadastradas
-- Quantidade de refeições dentro e fora da dieta
-- Melhor sequência de refeições dentro da dieta
-
----
-
-## 🛠️ Tecnologias utilizadas
+## Tecnologias utilizadas
 
 - React Native
 - Expo
 - TypeScript
-- Styled-components
 - React Navigation
+- Native Stack Navigator
+- Styled-components
 - AsyncStorage
+- React Hooks
+- SectionList
 
----
+## Como executar o projeto
 
-## ▶️ Como executar o projeto
+### 1. Clone o repositório
 
 ```bash
-# Clonar o repositório
-git clone https://github.com/GbraMag/daily-diet-app.git
-
-# Acessar a pasta
-cd daily-diet-app
-
-# Instalar dependências
-npm install
-
-# Executar o projeto
-npx expo start
+git clone https://github.com/BrunoBaia503/daily-diet-app.git
